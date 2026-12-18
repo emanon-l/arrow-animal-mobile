@@ -1,0 +1,98 @@
+{
+  "id": "level-007",
+  "title": "双路救援",
+  "version": 1,
+  "rulesVersion": 2,
+  "rows": 9,
+  "columns": 9,
+  "tiles": [
+    {
+      "id": "01",
+      "animal": "rabbit",
+      "row": 0,
+      "col": 2,
+      "direction": "left",
+      "cells": [[0,2],[0,3]]
+    },
+    {
+      "id": "02",
+      "animal": "rabbit",
+      "row": 1,
+      "col": 6,
+      "direction": "up",
+      "cells": [[1,6],[2,6]]
+    },
+    {
+      "id": "03",
+      "animal": "fox",
+      "row": 2,
+      "col": 4,
+      "direction": "left",
+      "cells": [[2,4],[2,5],[1,5],[0,5],[0,4],[1,4],[1,3],[1,2]]
+    },
+    {
+      "id": "04",
+      "animal": "rabbit",
+      "row": 3,
+      "col": 0,
+      "direction": "left",
+      "cells": [[3,0],[3,1],[3,2],[2,2]]
+    },
+    {
+      "id": "05",
+      "animal": "fox",
+      "row": 4,
+      "col": 3,
+      "direction": "up",
+      "cells": [[4,3],[5,3],[5,2],[5,1],[5,0],[4,0],[4,1],[4,2]]
+    },
+    {
+      "id": "06",
+      "animal": "fox",
+      "row": 4,
+      "col": 4,
+      "direction": "down",
+      "cells": [[4,4],[3,4],[3,3],[2,3]]
+    },
+    {
+      "id": "07",
+      "animal": "rabbit",
+      "row": 4,
+      "col": 6,
+      "direction": "left",
+      "cells": [[4,6],[4,7],[5,7],[5,8],[4,8],[3,8],[3,7],[3,6]]
+    },
+    {
+      "id": "08",
+      "animal": "rabbit",
+      "row": 6,
+      "col": 4,
+      "direction": "right",
+      "cells": [[6,4],[6,3],[6,2],[7,2],[8,2],[8,3],[7,3],[7,4]]
+    },
+    {
+      "id": "09",
+      "animal": "rabbit",
+      "row": 7,
+      "col": 5,
+      "direction": "down",
+      "cells": [[7,5],[6,5],[6,6],[5,6],[5,5],[4,5]]
+    },
+    {
+      "id": "10",
+      "animal": "rabbit",
+      "row": 8,
+      "col": 5,
+      "direction": "right",
+      "cells": [[8,5],[8,4]]
+    },
+    {
+      "id": "11",
+      "animal": "bear",
+      "row": 8,
+      "col": 6,
+      "direction": "down",
+      "cells": [[8,6],[7,6]]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "level-002",
+  "version": 1,
+  "rulesVersion": 1,
+  "rows": 5,
+  "columns": 5,
+  "tiles": [
+    {
+      "id": "A",
+      "animal": "cat",
+      "row": 2,
+      "col": 0,
+      "direction": "left"
+    },
+    {
+      "id": "B",
+      "animal": "cat",
+      "row": 2,
+      "col": 1,
+      "direction": "left"
+    },
+    {
+      "id": "C",
+      "animal": "cat",
+      "row": 2,
+      "col": 3,
+      "direction": "left"
+    },
+    {
+      "id": "D",
+      "animal": "rabbit",
+      "row": 0,
+      "col": 3,
+      "direction": "down"
+    },
+    {
+      "id": "E",
+      "animal": "rabbit",
+      "row": 1,
+      "col": 4,
+      "direction": "right"
+    },
+    {
+      "id": "F",
+      "animal": "rabbit",
+      "row": 4,
+      "col": 2,
+      "direction": "down"
+    },
+    {
+      "id": "G",
+      "animal": "fox",
+      "row": 2,
+      "col": 4,
+      "direction": "right"
+    }
+  ]
+}

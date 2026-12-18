@@ -1,0 +1,7 @@
+const fs=require('node:fs')
+const read=f=>fs.readFileSync('assets/'+f,'utf8')
+const css=read('style.css').replace(/url\((type\/\w+.ttf)\)/g,(_,file)=>'url(data:font/ttf;base64,'+fs.readFileSync('assets/'+file).toString('base64')+')')
+const boards=Array.from({length:48},(_,i)=>JSON.parse(read('levels/'+i+'.json')))
+const html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style><script>window.boards='+JSON.stringify(boards)+'</script>').replace(/<script src="(\w+.js)"><\/script>/g,(_,file)=>'<script>'+read(file)+'</script>')
+fs.mkdirSync('release',{recursive:true})
+fs.writeFileSync('release/ArrowAnimal-offline.html',html)

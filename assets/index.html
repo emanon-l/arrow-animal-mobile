@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>借过一下</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body><main id="app"></main><div id="veil" hidden><section id="sheet"></section></div><aside id="toast" hidden></aside>
+<template id="mascot">
+<svg viewBox="0 0 360 275" class="mascot" aria-hidden="true">
+<defs>
+ <linearGradient id="soup" x2=".25" y2="1"><stop stop-color="#fffef0"/><stop offset="1" stop-color="#ffe4bf"/></linearGradient>
+ <linearGradient id="blue" x2=".35" y2="1"><stop stop-color="#cfefec"/><stop offset="1" stop-color="#77bdc2"/></linearGradient>
+ <path id="star" d="M0 -11Q1 -1 9 0Q1 1 0 11Q-1 1 -9 0Q-1 -1 0 -11Z"/>
+ <g id="bean" fill="#c48c63" stroke="#503e31" stroke-width="2"><ellipse rx="9" ry="6"/><path d="M-8 0Q-3 3 1 0T8 0" fill="none"/></g>
+</defs>
+<circle cx="180" cy="133" r="125" fill="#fffdf2" opacity=".87"/>
+<circle cx="180" cy="133" r="115" fill="#bfdfe0"/>
+<path d="M57 112A125 125 0 0 1 263 39l-2 -14m2 14l-15 1" stroke="#508e93" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" fill="none"/>
+<g stroke="#386972" stroke-width="2" fill="#fff4b3">
+<use href="#star" x="59" y="59"/><use href="#star" x="302" y="92"/><use href="#star" x="338" y="126" transform="translate(100 38) scale(.7)"/><use href="#star" x="87" y="31" transform="scale(.7)"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M83 104q-11 -7 0 -16t0 -18m194 42q13 -8 2 -17t-2 -14" stroke="#fff" opacity=".85" stroke-width="5"/>
+ <ellipse cx="184" cy="249" rx="145" ry="13" fill="#2a5b5b" opacity=".15"/>
+ <g stroke="#42342d" stroke-width="4.5">
+ <path d="M133 222C48 251 4 172 33 146q12 -10 30 2c12 10 -2 24 -12 17q-14 -9 -8 9t23 24q23 12 59 0" fill="#725346"/>
+ <ellipse cx="179" cy="236" rx="124" ry="18" fill="#fff9e8"/><ellipse cx="179" cy="234" rx="111" ry="14" fill="#81b6bc" stroke="none"/>
+ <path d="M276 141C365 107 344 208 252 207L257 190C323 192 338 137 273 158Z" fill="#a4d2d2"/>
+ <path d="M74 143C82 203 118 239 180 239S276 197 286 143" fill="url(#blue)"/>
+ <ellipse cx="180" cy="143" rx="107" ry="23" fill="#fffdf3"/>
+ <ellipse cx="180" cy="144" rx="98" ry="15" fill="#855940" stroke="none"/>
+ <g id="cat">
+ <path d="M111 66L113 37Q114 28 124 33L155 47Q180 41 205 47L236 33Q246 28 247 38L249 65C279 111 265 153 180 154S81 112 111 66" fill="#42342d"/>
+ <path d="M124 63L124 46Q124 42 128 45L142 52ZM236 63L236 46Q236 42 232 45L218 52Z" fill="#f4ab90" stroke="none"/>
+ <path d="M168 54l2 6m8 -8l3 11m8 -9l2 6" stroke="#775748"/>
+ <g stroke="none">
+ <path d="M120 138Q116 116 152 112Q180 89 208 112Q244 116 240 138Q225 155 180 155Q135 155 120 138" fill="url(#soup)"/>
+ <g class="eyes"><ellipse cx="146" cy="95" rx="10.5" ry="13" fill="#fff8eb"/><ellipse cx="214" cy="95" rx="10.5" ry="13" fill="#fff8eb"/>
+ <ellipse cx="147" cy="96" rx="7" ry="10" fill="#302722"/><ellipse cx="213" cy="96" rx="7" ry="10" fill="#302722"/>
+ <circle cx="145" cy="92" r="3" fill="white"/><circle cx="211" cy="92" r="3" fill="white"/></g>
+ <ellipse cx="127" cy="112" rx="9" ry="4" fill="#f5a78a"/><ellipse cx="233" cy="112" rx="9" ry="4" fill="#f5a78a"/>
+ </g>
+ <path d="M176 110q4 -2 8 0l-4 4Z" fill="#42342d"/>
+ <path d="M180 113c0 9 -10 12 -14 4m14 -4c0 9 10 12 14 4M105 102l-18 -4m18 12l-21 2m23 6l-15 6m163 -22l18 -4m-18 12l21 2m-23 6l15 6" stroke-width="2.6"/>
+ <path d="M114 153c-1 -24 34 -22 34 -1c0 18 -34 15 -34 1m98 0c-1 -24 34 -22 34 -1c0 18 -34 15 -34 1" fill="#fff1dc"/>
+ <path d="M126 163v-6m8 7v-6m90 5v-6m8 7v-6" stroke-width="2.2" stroke="#896957"/>
+ </g>
+ <path d="M96 169q4 11 13 20" stroke="#fff" opacity=".8"/>
+ </g>
+ <circle cx="180" cy="200" r="25" fill="#fff7e4"/>
+ <g fill="#286974"><path d="M169 207q0 -4 6 -9q5 -4 10 0q6 6 6 9c0 9 -22 9 -22 0"/><ellipse cx="170" cy="193" rx="3.3" ry="4.4"/><ellipse cx="180" cy="189" rx="3.3" ry="4.4"/><ellipse cx="190" cy="193" rx="3.3" ry="4.4"/></g>
+</g>
+<use href="#bean" transform="translate(42 238) rotate(-26)"/><use href="#bean" transform="translate(305 249) rotate(16)"/>
+</svg>
+</template>
+<script src="catalog.js"></script>
+<script src="rules.js"></script>
+<script src="board.js"></script>
+<script src="app.js"></script>
+</body></html>

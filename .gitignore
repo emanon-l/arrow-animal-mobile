@@ -1,0 +1,13 @@
+build/
+release/
+*.jks
+*.keystore
+local.properties
+.gradle/
+.idea/
+node_modules/
+*.log
+*.exp
+*.lib
+*.obj
+*.dll
