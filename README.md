@@ -1,6 +1,14 @@
 # 借过一下 · Android 试玩版 0.1.0
 
-独立项目，基于小组电脑版 main 的 dee78c1ffb75e97cde21b4ae35eb7870f76278d8。这里包含编译所需的源码、字体、字体许可和 48 关。编译和运行都不需要原仓库。
+沿箭头方向把动物送出棋盘，避开挡路的箭身。连续移出三只同类动物，还能获得三连加分。手机版支持四个篇章共 48 关、无尽模式和同屏双人。
+
+**[下载安卓 APK 和离线网页版](https://github.com/emanon-l/arrow-animal-mobile/releases/tag/v0.1.0)** · [查看测试记录和 APK 校验值](TESTS.md)
+
+| 首页 | 选择关卡 | 夜行小猫 | 通关结算 |
+| --- | --- | --- | --- |
+| ![游戏首页](docs/screenshots/home.png) | ![选择关卡](docs/screenshots/levels.png) | ![夜行小猫](docs/screenshots/board.png) | ![通关结算](docs/screenshots/result.png) |
+
+截图来自 Android 15 模拟器。这个独立项目基于小组[电脑版的 main 分支快照](https://github.com/Mavis779-creator/arrow-animal-minigame/tree/dee78c1ffb75e97cde21b4ae35eb7870f76278d8)，已包含编译所需的源码、关卡、字体和字体许可。编译和运行都不需要访问原仓库。
 
 ## 安装与上手
 
