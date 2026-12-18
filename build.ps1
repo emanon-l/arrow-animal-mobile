@@ -29,7 +29,7 @@ $ks='build/preview.jks'
 if(!(Test-Path $ks)){
     Invoke-BuildStep keytool -genkeypair -keystore $ks -storepass android -keypass android -alias preview -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Jieguo Mobile Local Preview"
 }
-$apk="release/ArrowAnimal-v0.1.0.apk"
+$apk="release/ArrowAnimal-v0.2.0.apk"
 Invoke-BuildStep java -jar "$bt/lib/apksigner.jar" sign --ks $ks --ks-pass pass:android --out $apk "$work/aligned.apk"
 Invoke-BuildStep java -jar "$bt/lib/apksigner.jar" verify --verbose $apk
 Invoke-BuildStep "$bt/zipalign.exe" -c -P 16 4 $apk

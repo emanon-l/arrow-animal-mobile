@@ -16,7 +16,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
  await pinch('touchStart',36);await pinch('touchMove',64);await pinch('touchMove',72);await pinch('touchEnd',0)
  await p.waitForFunction(()=>board.zoom>1.5)
  assert.deepEqual(await p.evaluate(()=>[roundData.g.score,roundData.health]),[0,3])
- await tap('reset');await tap('plus');assert.equal(await p.textContent('#zoom'),'125%');await tap('reset')
+ await p.waitForTimeout(300);await tap('reset');await p.waitForFunction(()=>board.zoom===1)
+ await tap('plus');await p.waitForFunction(()=>board.zoom===1.25);await tap('reset');await p.waitForFunction(()=>board.zoom===1)
  await tap('filter');await shot('filter');await tap('filter')
  const touch=async i=>{
    const [x,y]=await p.evaluate(i=>{
@@ -31,6 +32,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
  await tap('pause');await tap('levels');await shot('levels')
  await tap('level-1');await tap('open');assert.equal(await p.evaluate(()=>roundData.free),true)
  await tap('pause');await tap('levels');await tap('tab-3');await tap('level-36');await tap('open');await shot('classic')
+ // Long-press both open and blocked arrows. Small finger jitter must not hide the path.
+ for (const i of [0,1]){
+   const point=await p.evaluate(i=>{const q=board.point(board.paths[i].points[0]),r=board.canvas.getBoundingClientRect();return {x:q.x+r.left,y:q.y+r.top}},i)
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]})
+   await p.waitForTimeout(395);assert.equal(await p.evaluate(()=>board.focus),-1)
+   await p.waitForFunction(i=>board.focus===i,i,{timeout:1100})
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+2,y:point.y+1}]})
+   await shot(i?'hold-block':'hold-open')
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   assert.deepEqual(await p.evaluate(()=>[board.focus,roundData.health,roundData.g.score,roundData.g.order.length]),[-1,3,0,0])
+ }
  await touch(1);assert.equal(await p.evaluate(()=>roundData.health),2)
  for(const i of [0,1,2,3,4])await touch(i)
  await p.waitForSelector('#sheet .big');await shot('win')

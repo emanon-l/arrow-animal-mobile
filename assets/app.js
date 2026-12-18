@@ -2,6 +2,7 @@
 const $=s=>document.getElementById(s),app=$('app'),veil=$('veil'),phone=window.Phone;
 const chapters=['动物迷踪','流光曲境','高难挑战','经典篇'],animals={cat:'小猫',rabbit:'兔子',bear:'小熊',fox:'狐狸'};
 const icons={
+ pencil:'M4 15L16 3L21 8L9 20L3 21ZM14 5L19 10M4 15L9 20',
  infinity:'M12 12C15 7 16 6 18 6C24 6 24 18 18 18C14 18 10 6 6 6C0 6 0 18 6 18C8 18 10 15 12 12',
  play:'M7 4L20 12L7 20Z',back:'M20 12H4M11 5L4 12L11 19',pause:'M8 5V19M16 5V19',
  heart:'M12 21C-7 9 6 -1 12 7C18 -1 31 9 12 21Z',grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
@@ -51,7 +52,7 @@ function home(){
  '<div class="launch"><div class="current">'+chapters[l.k]+'<i></i><strong>'+title(id)+'</strong></div>'+
  '<div class="progress">'+Array.from({length:12},(_,i)=>'<b class="'+(record(l.k*12+i)?'done':'')+'"></b>').join('')+'<em>'+pad(n)+' / 12</em></div>'+
  btn('start',icon('play')+(model.save?'继续闯关':'开始闯关'),'primary wide')+
- '<div class="split shortcuts">'+btn('levels',icon('grid')+'选择关卡')+btn('infinite',icon('infinity')+'无尽模式')+btn('history',icon('archive')+'通关记录')+'</div></div>');
+ '<div class="split shortcuts">'+btn('levels',icon('grid')+'选择关卡')+btn('workshop',icon('pencil')+'线稿工坊')+btn('infinite',icon('infinity')+'无尽模式')+btn('history',icon('archive')+'通关记录')+'</div></div>');
  if(!disk)say('浏览器未开放存档，本次可正常试玩');
 }
 function picker(k){
@@ -70,10 +71,10 @@ function historyView(){
  '<div class="empty">'+icon('archive')+'<h3>还没有通关记录</h3><p>完成一次正式闯关，成绩就会出现在这里。</p>'+btn('levels','选择关卡','primary')+'</div>'));
 }
 function panel(type,name,html,close=true){
- $('toast').hidden=true;modal=type;veil.hidden=false;$('sheet').innerHTML=(close?round('close','close','关闭'):'')+'<h2>'+name+'</h2>'+html;$('sheet').scrollTop=0;
+ $('toast').hidden=true;if(board)board.cancelTouch();modal=type;veil.hidden=false;$('sheet').innerHTML=(close?round('close','close','关闭'):'')+'<h2>'+name+'</h2>'+html;$('sheet').scrollTop=0;
 }
 function help(){
- panel('help','玩法说明','<p><b>找到出口</b><br>轻点箭尖或箭身，让箭头沿方向离开。前方碰到其他箭身会扣一颗心。长按能先查看路线。</p><p><b>看清棋盘</b><br>双指缩放，放大后单指拖动。点「可移动」免费突出显示畅通的箭头。</p><p><b>争取三连</b><br>每支箭头 10 分。连续移出三支同色箭头，额外得 30 分。首次过关还能拿 20 积分。</p>'+btn('tutorial','从经典篇第一关练习','primary wide'));
+ panel('help','玩法说明','<p><b>找到出口</b><br>轻点箭尖或箭身，让箭头沿方向离开。前方碰到其他箭身会扣一颗心。长按半秒预览路线，绿线表示畅通，红叉标出阻挡。松手不发射，也不消耗提示。</p><p><b>看清棋盘</b><br>双指缩放，放大后单指拖动。点「可移动」免费突出显示畅通的箭头。</p><p><b>争取三连</b><br>每支箭头 10 分。连续移出三支同色箭头，额外得 30 分。首次过关还能拿 20 积分。</p>'+btn('tutorial','从经典篇第一关练习','primary wide'));
 }
 function info(id){
  const l=levels[id],r=record(id),isOpen=unlocked(id);
@@ -110,21 +111,21 @@ function purchase(a){
 }
 function start(id,resume=false,mode='',lap=1,bank=0){
  const l=levels[id],free=!!mode||!unlocked(id);
- const source=phone?JSON.parse(phone.start(id)||'null'):window.boards[id];
+ const source=mode==='custom'?Studio.playBoard():phone?JSON.parse(phone.start(id)||'null'):window.boards[id];
  if(!source||source.tiles.length!==l.count){say('关卡读取失败');return}
  const turns=mode==='run'?Math.floor((lap-1)/12)%4:0;
  const b=Rules.rotated(source,turns);
- const name=mode==='duo'?'同屏双人':mode==='run'?'无尽模式':free?'自由试玩':chapters[l.k];
+ const name=mode==='custom'?'自建试玩':mode==='duo'?'同屏双人':mode==='run'?'无尽模式':free?'自由试玩':chapters[l.k];
  const g=Rules.setup(b),engine=phone?i=>phone.move(i):null;
  const s=resume&&model.save&&model.save.id===id?model.save:null;
  if(s)for(const i of s.order)if(g.play(i,engine).blocker!==undefined)throw Error('读档失败');
  chapter=l.k;
- screenView('game','<header>'+round('pause','pause','暂停')+'<div class="heading"><small>'+name+' · '+pad(mode==='run'?lap:l.j+1)+'</small><h2>'+l.title+'</h2></div>'+round('shop','bag','补给商店')+'</header>'+
+ screenView('game','<header>'+round('pause','pause','暂停')+'<div class="heading"><small>'+name+(mode==='custom'?'':' · '+pad(mode==='run'?lap:l.j+1))+'</small><h2>'+l.title+'</h2></div>'+round('shop','bag','补给商店')+'</header>'+
  '<div class="stats"><div><small>分数</small><b id="score"></b></div><div><small>已移出</small><b id="removed"></b></div><div><small>'+(free?'用时':'剩余时间')+'</small><b id="timer"></b></div><div id="hearts"></div></div>'+
  '<div class="arena"><canvas id="board" aria-label="箭头棋盘"></canvas></div><div class="status" id="status"></div>'+
  '<div class="tools">'+btn('filter',icon('eye')+'可移动','tool')+btn('hint',icon('hint')+'提示','tool')+
  '<div class="scale">'+btn('minus',icon('minus'),'','缩小')+btn('reset','<b id="zoom">100%</b>','','恢复全图')+btn('plus',icon('plus'),'','放大')+'</div></div>'+
- '<div class="guide">长按查看路线　·　双指缩放　·　放大后拖动</div>');
+ '<div class="guide">按住 0.5 秒看路线　·　双指缩放　·　单指拖动</div>');
  roundData={id,l,b,g,engine,free,mode,lap,bank,finished:false,health:s?s.health:3,limit:s?s.limit:Rules.seconds(l.count)*1000,elapsed:s?s.elapsed:0,token:s?s.token:Date.now()+'-'+id};
  if(!free)model.last=id;
  board=new Board($('board'),b,g,id,select,turns);
@@ -169,7 +170,7 @@ function pause(){
  panel('pause',fail?(r.health<1?'生命用完了':'时间到了'):'已暂停',
  '<p>'+r.l.title+'　'+(r.g.score+r.bank)+' 分　已移出 '+r.g.order.length+' / '+r.l.count+'</p>'+
  (fail?'':btn('resume','继续游戏','primary wide'))+(!r.free?btn('shop','加时 / 回血　·　'+model.coins+' 积分','wide'):'')+
- '<div class="split">'+btn('retry','重新开始')+btn('levels','选择关卡')+'</div>'+btn('home','返回首页','quiet wide'),false);
+ '<div class="split">'+btn('retry','重新开始')+(r.mode==='custom'?btn('workshop','返回工坊'):btn('levels','选择关卡'))+'</div>'+btn('home','返回首页','quiet wide'),false);
 }
 function resume(){if(exhausted())return pause();hide();stamp=performance.now();hud();board.resize()}
 function select(i){
@@ -199,6 +200,7 @@ function finish(){
  }
  setTimeout(()=>{
    if(roundData!==r)return;
+   if(r.mode==='custom')return panel('result','自建关卡完成','<div class="big">'+r.g.score+' <small>分</small></div><p>'+r.g.order.length+' 支箭头 · '+r.g.combos+' 次三连 · 不计正式成绩</p>'+btn('workshop','返回工坊','wide primary')+btn('retry','再玩一次','wide'),false);
    if(r.mode){
      const both=r.mode==='duo',n=r.g.order.length;
      return panel('result',both?'合作成功！':'第 '+r.lap+' 盘完成','<div class="big">'+(both?r.g.score:r.total)+' <small>分</small></div><p>'+(both?'玩家 1 移出 '+Math.ceil(n/2)+' 支 · 玩家 2 移出 '+Math.floor(n/2)+' 支':'清盘奖励 +100 · 最高 '+model.bestRun+' 分')+'</p>'+
@@ -206,17 +208,19 @@ function finish(){
    }
    panel('result',r.free?'试玩完成':'顺利通关！','<div class="big">'+r.g.score+' <small>分</small></div><p>'+r.l.title+'　'+clock(Math.ceil(r.elapsed/1000))+'　'+r.g.combos+' 次三连</p>'+
    '<p>'+(star?'挑战已达成':'已清盘 · 挑战未达成')+(r.free?' · 不计成绩':bonus?' · 首通 +20 积分':' · 已更新记录')+'</p>'+
-   (!r.free&&r.l.j!==11?btn('next','下一关 '+icon('next'),'primary wide'):'')+'<div class="split">'+btn('retry','再玩一次')+btn('levels','选择关卡')+'</div>'+btn('home','返回首页','quiet wide'),false);
+   (!r.free&&r.l.j!==11?btn('next','下一关 '+icon('next'),'primary wide'):'')+'<div class="split">'+btn('retry','再玩一次')+(r.mode==='custom'?btn('workshop','返回工坊'):btn('levels','选择关卡'))+'</div>'+btn('home','返回首页','quiet wide'),false);
  },410);
 }
 function dismiss(){
- if(roundData){if(modal==='result')return picker(chapter);return resume()}
+ if(roundData){if(modal==='result')return roundData.mode==='custom'?Studio.open():picker(chapter);return resume()}
  if(modal==='shop'){if(page==='picker')picker(chapter);else if(page==='history')historyView();else home()}
  else hide();
 }
 function goBack(){
+ if(modal==='creating')return;
  if(modal)return dismiss();
  if(roundData)return pause();
+ if(page==='studio')return Studio.back();
  if(page!=='homePage')return home();
  if(phone)phone.leave();
 }
@@ -228,6 +232,8 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-do]');if(!el)return;
  const [a,n]=el.dataset.do.split('-'),r=roundData;
  if(r&&r.finished&&!modal)return;
+ if(a==='workshop')return Studio.open();
+ if(a.startsWith('art'))return Studio.action(a,n);
  switch(a){
   case 'start':return start(model.save?model.save.id:model.last,true);
   case 'levels':return picker(r?chapter:levels[model.save?model.save.id:model.last].k);

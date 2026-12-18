@@ -1,6 +1,9 @@
 package cn.jieguo.mobile;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -15,6 +18,7 @@ public final class Main extends Activity {
     private static final String ROOT="https://board.invalid/";
     private WebView browser;
     private final Bridge bridge=new Bridge();
+    private ValueCallback<Uri[]> selection;
 
     public final class Bridge {
         private long room;
@@ -24,6 +28,7 @@ public final class Main extends Activity {
             if (db==null) {
                 db=openOrCreateDatabase("journey.sqlite",MODE_PRIVATE,null);
                 db.execSQL("CREATE TABLE IF NOT EXISTS saves (slot INTEGER PRIMARY KEY, state TEXT NOT NULL)");
+                db.execSQL("CREATE TABLE IF NOT EXISTS designs (slot INTEGER PRIMARY KEY, board TEXT NOT NULL)");
             }
             return db;
         }
@@ -53,6 +58,27 @@ public final class Main extends Activity {
             } catch(IOException e){return null;}
         }
         @JavascriptInterface public synchronized int move(int index) {return Engine.play(room,index);}
+        @JavascriptInterface public synchronized boolean openDesign(String canonical) {
+            if(closed || canonical==null || canonical.length()>400000)return false;
+            long next=Engine.open(canonical);
+            if(next==0)return false;
+            Engine.close(room);
+            room=next;
+            return true;
+        }
+        @JavascriptInterface public synchronized String design(int slot) {
+            if(closed || slot<0 || slot>=12)return null;
+            try(Cursor c=store().rawQuery("SELECT board FROM designs WHERE slot=?",new String[]{String.valueOf(slot)})){
+                return c.moveToFirst()?c.getString(0):null;
+            }
+        }
+        @JavascriptInterface public synchronized boolean keep(int slot,String draft) {
+            if(closed || slot<0 || slot>=12 || draft==null || draft.length()>700000)return false;
+            if(draft.isEmpty())return store().delete("designs","slot=?",new String[]{String.valueOf(slot)})>0;
+            ContentValues v=new ContentValues();
+            v.put("slot",slot);v.put("board",draft);
+            return store().replace("designs",null,v)==slot;
+        }
         @JavascriptInterface public void tick() {
             browser.post(()->browser.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY));
         }
@@ -87,6 +113,17 @@ public final class Main extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setBlockNetworkLoads(true);
+        browser.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> next,FileChooserParams params){
+                if(selection!=null)selection.onReceiveValue(null);
+                selection=next;
+                Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("image/*").putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/jpeg","image/png"});
+                try { startActivityForResult(intent,41); }
+                catch(android.content.ActivityNotFoundException e){selection.onReceiveValue(null);selection=null;}
+                return true;
+            }
+        });
         browser.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return true;}
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
@@ -106,6 +143,25 @@ public final class Main extends Activity {
         browser.addJavascriptInterface(bridge,"Phone");
         browser.loadUrl(ROOT+"index.html");
     }
+    @Override protected void onActivityResult(int request, int result, Intent data){
+        if(request!=41){super.onActivityResult(request,result,data);return;}
+        if(selection==null)return;
+        Uri uri=result==RESULT_OK && data!=null ? data.getData() : null;
+        boolean safe=false;
+        if(uri!=null && "content".equals(uri.getScheme())){
+            try(InputStream stream=getContentResolver().openInputStream(uri)){
+                BitmapFactory.Options options=new BitmapFactory.Options();
+                options.inJustDecodeBounds=true;
+                BitmapFactory.decodeStream(stream,null,options);
+                safe=options.outWidth>0 && options.outHeight>0 &&
+                    (long)options.outWidth*options.outHeight<=24000000L &&
+                    ("image/jpeg".equals(options.outMimeType)||"image/png".equals(options.outMimeType));
+            } catch(IOException | RuntimeException ignored){}
+        }
+        selection.onReceiveValue(safe ? new Uri[]{uri} : null);
+        selection=null;
+        if(uri!=null && !safe)browser.evaluateJavascript("say('请选择不超过 2400 万像素的 PNG 或 JPG')",null);
+    }
     @Override public void onBackPressed(){browser.evaluateJavascript("window.goBack && goBack()",null);}
     @Override public void onPause(){
         browser.evaluateJavascript("window.suspendGame && suspendGame()",null);
@@ -114,6 +170,7 @@ public final class Main extends Activity {
     }
     @Override public void onResume(){super.onResume();browser.onResume();}
     @Override public void onDestroy(){
+        if(selection!=null){selection.onReceiveValue(null);selection=null;}
         browser.removeJavascriptInterface("Phone");
         browser.destroy();
         bridge.shutdown();

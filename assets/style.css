@@ -82,3 +82,16 @@ p{margin:12px 0;color:#5b625e;font-size:15px;line-height:1.65}
 .launch .shortcuts .ico{color:var(--teal);width:24px;height:24px}
 @media(max-height:650px){.launch .shortcuts button{height:60px;font-size:13px;gap:2px}.homePage .hero{min-height:205px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.launch .shortcuts{gap:7px}
+.launch .shortcuts button{font-size:clamp(12px,3.35vw,14px)}
+#app.studio{display:flex;align-items:center;flex-direction:column;gap:14px;padding:17px 18px}
+.studio>*{flex-shrink:0}
+.studio .artLead{font:14px Digits,Body,sans-serif;color:var(--teal);text-align:center}
+.paper{position:relative;background:white;border:1px solid #d8ded3;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);width:min(100%,47vh);aspect-ratio:1}
+.inkTools,.savedRow{display:flex;gap:7px;width:100%}
+.inkTools button{font-size:14px;min-height:44px;padding:0;flex:1}
+.studio .quiet{min-height:38px;color:var(--teal);background:transparent;box-shadow:none;border:none;font-size:14px}
+.studio .arena{min-height:185px}
+.savedRow{margin:10px 0}.savedRow button{font-size:14px}.savedRow button:first-child{flex:1}.savedRow button:last-child{color:#af502d}
+.studio .split button{padding:0 7px;font-size:15px}
+@media(max-height:700px){#app.studio{gap:9px;padding:10px 14px}.studio .paper{width:min(100%,42vh)}.studio button{min-height:40px}.studio .artLead{font-size:13px}}

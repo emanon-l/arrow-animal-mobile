@@ -93,30 +93,41 @@ class Board {
  }
  gestures(){
    const c=this.canvas, pts=new Map();
-   let start,ignore,prev;
+   const HOLD_MS=500, SLOP=9;
+   let start,downAt,pressed,ignore,prev,held=false;
+   c.oncontextmenu=e=>e.preventDefault();
+   this.cancelTouch=()=>{
+     clearTimeout(this.hold);pts.clear();ignore=true;held=false;this.focus=-1;
+   };
    const local=e=>{const r=c.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
    const pair=()=>{const [a,b]=pts.values();return {mid:lerp(a,b,.5),span:Math.max(5,dist(a,b))}};
    c.onpointerdown=e=>{
      c.setPointerCapture(e.pointerId);const p=local(e);pts.set(e.pointerId,p);clearTimeout(this.hold);
      if(pts.size===1){
-       ignore=false;start=p;
-       this.hold=setTimeout(()=>{ignore=true;this.focus=this.pick(start);this.draw()},360);
-     }else{ignore=true;prev=pair()}
+       ignore=held=false;start=p;downAt=e.timeStamp;pressed=this.pick(p);
+       this.hold=setTimeout(()=>{
+         if(ignore||pts.size!==1)return;
+         held=true;this.focus=pressed;this.draw();
+         if(pressed>=0&&phone)phone.tick();
+       },HOLD_MS);
+     }else{ignore=true;held=false;this.focus=-1;prev=pair();this.draw()}
    };
    c.onpointermove=e=>{
      if(!pts.has(e.pointerId))return;
      const p=local(e),old=pts.get(e.pointerId);pts.set(e.pointerId,p);
      if(pts.size>=2){const curr=pair();this.scale(curr.span/prev.span,prev.mid,curr.mid);prev=curr}
-     else if(ignore||dist(p,start)>7){
+     else if(ignore||dist(p,start)>SLOP){
        ignore=true;clearTimeout(this.hold);this.focus=-1;this.scale(1,old,p);
      }
    };
-   c.onpointerup=c.onpointercancel=e=>{
+   c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{
      if(!pts.has(e.pointerId))return;
      clearTimeout(this.hold);pts.delete(e.pointerId);
-     if(!ignore&&e.type==='pointerup'&&dist(local(e),start)<8){
-       this.focus=-1;const i=this.pick(local(e));if(i>=0)this.select(i);
-     }else this.focus=-1;
+     // Event time also guards against a delayed timer when a frame is busy.
+     this.focus=-1;
+     if(!ignore&&!held&&e.type==='pointerup'&&e.timeStamp-downAt<HOLD_MS&&dist(local(e),start)<=SLOP&&pressed>=0){
+       this.select(pressed);
+     }
      this.draw();
    };
    c.onwheel=e=>{e.preventDefault();this.scale(e.deltaY<0?1.2:1/1.2,local(e))};
@@ -127,9 +138,11 @@ class Board {
  }
  route(i,hit){
    const a=this.point(this.paths[i].points[0]),v=this.paths[i].dir,c=this.ctx;
-   const end=hit?this.point({x:hit.x+.5,y:hit.y+.5}):{x:a.x+v.x*1000,y:a.y+v.y*1000};
+   const far=Math.max(this.w,this.h)*8;
+   const end=hit?this.point({x:hit.x+.5,y:hit.y+.5}):{x:a.x+v.x*far,y:a.y+v.y*far};
    c.save();c.strokeStyle=hit?'#dc573f':'#0c947c';c.lineWidth=2.5;
-   c.setLineDash([5,4]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(end.x,end.y);c.stroke();
+   c.setLineDash([6,4]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(end.x,end.y);
+   const ink=c.strokeStyle;c.strokeStyle='#fffdf4';c.lineWidth=5;c.stroke();c.strokeStyle=ink;c.lineWidth=2.8;c.stroke();
    if(hit){c.setLineDash([]);c.beginPath();for(let m of [-1,1]){c.moveTo(end.x-5,end.y+m*5);c.lineTo(end.x+5,end.y-m*5)}c.stroke()}
    c.restore();
  }
@@ -138,7 +151,9 @@ class Board {
    c.setTransform(this.d,0,0,this.d,0,0);c.clearRect(0,0,this.w,this.h);
    c.save();c.translate(this.ox,this.oy);c.scale(this.s,this.s);const w=this.b.columns,h=this.b.rows;
    c.translate([0,w,w,0][this.turns],[0,0,h,h][this.turns]);c.rotate(this.turns*Math.PI/2);
-   face(c,levels[this.id],this.turns%2?h:w);c.restore();
+   if(this.id===-1)drawInk(c,this.b);
+   else face(c,levels[this.id],this.turns%2?h:w);
+   c.restore();
    const now=performance.now();
    c.lineCap=c.lineJoin='round';
    this.paths.forEach((path,i)=>{
